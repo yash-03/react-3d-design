@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Link } from "react-router";
 import Box from "./components/Box";
+import ImageRelief from "./components/ImageRelief";
 import type { ShapeName } from "./components/Box";
 import type { ReactElement } from "react";
 import "../../App.css";
@@ -12,6 +13,40 @@ const Studio: React.FC = (): ReactElement => {
   const [wireframe, setWireframe] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
   const [scale, setScale] = useState(100);
+  const [customImage, setCustomImage] = useState<{ url: string; name: string } | null>(null);
+  const [uploadError, setUploadError] = useState("");
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(
+    () => () => {
+      if (customImage) URL.revokeObjectURL(customImage.url);
+    },
+    [customImage],
+  );
+
+  const handleImageError = useCallback(() => {
+    setUploadError("This image could not be loaded. Try another image.");
+  }, []);
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setUploadError("Choose a supported image file.");
+      return;
+    }
+
+    setUploadError("");
+    setCustomImage({ url: URL.createObjectURL(file), name: file.name });
+  };
+
+  const selectShape = (nextShape: ShapeName) => {
+    setShape(nextShape);
+    setCustomImage(null);
+    setUploadError("");
+  };
 
   const shapeOptions: Array<{ id: ShapeName; label: string }> = [
     { id: "cube", label: "Cube" },
@@ -65,12 +100,11 @@ const Studio: React.FC = (): ReactElement => {
           <button
             className="object-row active"
             type="button"
-            onClick={() => setShape(shape)}
           >
             <span className="object-icon">◇</span>
             <span>
-              <strong>{shape[0].toUpperCase() + shape.slice(1)}</strong>
-              <small>Mesh</small>
+              <strong>{customImage ? customImage.name : shape[0].toUpperCase() + shape.slice(1)}</strong>
+              <small>{customImage ? "Image relief" : "Mesh"}</small>
             </span>
             <span className="row-more">•••</span>
           </button>
@@ -81,9 +115,9 @@ const Studio: React.FC = (): ReactElement => {
               {shapeOptions.map((option) => (
                 <button
                   key={option.id}
-                  className={shape === option.id ? "active" : ""}
+                  className={!customImage && shape === option.id ? "active" : ""}
                   type="button"
-                  onClick={() => setShape(option.id)}
+                  onClick={() => selectShape(option.id)}
                   title={option.label}
                   aria-label={option.label}
                 >
@@ -93,6 +127,24 @@ const Studio: React.FC = (): ReactElement => {
                 </button>
               ))}
             </div>
+            <input
+              ref={imageInputRef}
+              className="image-upload-input"
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              aria-label="Choose an image to convert into a 3D relief"
+            />
+            <button
+              className={`image-upload-button${customImage ? " selected" : ""}`}
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
+            >
+              <span aria-hidden="true">▧</span>
+              {customImage ? "Replace image" : "Use your image"}
+            </button>
+            <small className="image-upload-hint">Creates a 3D relief from image brightness</small>
+            {uploadError && <p className="image-upload-error" role="alert">{uploadError}</p>}
           </div>
         </aside>
 
@@ -128,14 +180,26 @@ const Studio: React.FC = (): ReactElement => {
             <ambientLight intensity={Math.PI * 0.6} />
             <directionalLight position={[5, 7, 8]} intensity={Math.PI} />
             <pointLight position={[-5, -2, 4]} intensity={18} color="#ffd5b8" />
-            <Box
-              position={[0, 0, 0]}
-              scale={scale / 100}
-              shape={shape}
-              objectColor={color}
-              wireframe={wireframe}
-              autoRotate={autoRotate}
-            />
+            {customImage ? (
+              <ImageRelief
+                key={customImage.url}
+                imageUrl={customImage.url}
+                position={[0, 0, 0]}
+                scale={scale / 100}
+                wireframe={wireframe}
+                autoRotate={autoRotate}
+                onLoadError={handleImageError}
+              />
+            ) : (
+              <Box
+                position={[0, 0, 0]}
+                scale={scale / 100}
+                shape={shape}
+                objectColor={color}
+                wireframe={wireframe}
+                autoRotate={autoRotate}
+              />
+            )}
           </Canvas>
 
           <div className="view-controls">
