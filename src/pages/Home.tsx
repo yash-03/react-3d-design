@@ -17,12 +17,18 @@ const Home: React.FC = (): ReactElement => {
         </Link>
 
         <div className="nav-links">
-          <Link className="active" to="/">Explore</Link>
-          <Link to="/designs/square">Studio</Link>
+          <Link className="active" to="/">
+            Explore
+          </Link>
+          <Link to="/studio">Studio</Link>
           <a href="#collections">Collections</a>
         </div>
 
-        <Link className="create-button" to="/designs/square">
+        <Link
+          className="create-button"
+          to="/studio"
+          aria-label="Create a new design"
+        >
           <span>Create</span>
           <span aria-hidden="true">↗</span>
         </Link>
@@ -30,14 +36,20 @@ const Home: React.FC = (): ReactElement => {
 
       <section className="hero-section">
         <div className="hero-copy">
-          <p className="eyebrow"><span /> 3D ART &amp; OBJECTS</p>
-          <h1>Shape ideas into<br /><em>dimension.</em></h1>
+          <p className="eyebrow">
+            <span /> 3D ART &amp; OBJECTS
+          </p>
+          <h1>
+            Shape ideas into
+            <br />
+            <em>dimension.</em>
+          </h1>
           <p className="hero-description">
             Explore and create expressive 3D designs, from clean geometric forms
             to vibrant abstract worlds.
           </p>
           <div className="hero-actions">
-            <Link className="primary-button" to="/designs/square">
+            <Link className="primary-button" to="/studio">
               Start creating <span aria-hidden="true">→</span>
             </Link>
             <a className="text-button" href="#collections">
@@ -67,8 +79,12 @@ const Home: React.FC = (): ReactElement => {
             <h2>Featured styles</h2>
           </div>
           <div className="collection-controls" aria-label="Collection controls">
-            <button type="button" aria-label="Previous styles">←</button>
-            <button type="button" aria-label="Next styles">→</button>
+            <button type="button" aria-label="Previous styles">
+              ←
+            </button>
+            <button type="button" aria-label="Next styles">
+              →
+            </button>
           </div>
         </div>
 
@@ -84,7 +100,9 @@ const Home: React.FC = (): ReactElement => {
                 <span>01</span>
                 <h3>Soft Geometry</h3>
               </div>
-              <span className="card-arrow" aria-hidden="true">↗</span>
+              <span className="card-arrow" aria-hidden="true">
+                ↗
+              </span>
             </div>
           </Link>
 
@@ -99,7 +117,9 @@ const Home: React.FC = (): ReactElement => {
                 <span>02</span>
                 <h3>Dream Forms</h3>
               </div>
-              <span className="card-arrow" aria-hidden="true">↗</span>
+              <span className="card-arrow" aria-hidden="true">
+                ↗
+              </span>
             </div>
           </Link>
 
@@ -114,7 +134,9 @@ const Home: React.FC = (): ReactElement => {
                 <span>03</span>
                 <h3>Liquid Motion</h3>
               </div>
-              <span className="card-arrow" aria-hidden="true">↗</span>
+              <span className="card-arrow" aria-hidden="true">
+                ↗
+              </span>
             </div>
           </Link>
         </div>
